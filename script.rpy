@@ -1,11 +1,105 @@
-﻿define L = Character("Luke")
+﻿# the patience meter
+# not the best name, but this keeps track of Luke's relationship with AI
+# updates after each phase in the story, and determines how Luke acts for the subsequent phase
+
+default patience_meter = 0
+
+# exploitation meter
+# judges how well you've used Luke as a means of profiting the company
+# determines if you get either the savior complex ending (<5) or our greatest asset (>=5)
+
+default exploit_meter = 0
+
+# memories stored by CastorGPT
+# just as real AI models store info about the user to provide personalized responses, you have access to memories as well
+define memories = {
+    'pie': {
+        'title':'Anniversary pie',
+        'content':'Every year, User makes a homemade blueberry pie for Martin’s birthday. Blueberry pie was Martin’s favorite birthday treat, preferring it even over any cake.'
+    },
+    'mall':{
+        'title':'Rockfields Mall grocery store',
+        'content':'User notes that the prices at Rockfields grocery store are somehow cheaper than those at the store near his home.'
+    },
+    'recipe': {
+        'title':'Berry Bonanza',
+        'content':'User is frustrated about not being able to make Berry Bonanza milkshake, and would like to master it one step at a time.'
+    },
+    'mom': {
+        'title':'Mother eating habits',
+        'content':'User has noticed that his mother has been eating only noodles for lunch and supper.'
+    },
+    'rami': {
+        'title':'Childhood nickname',
+        'content':'User has an alternative name, “Rami.” This was his childhood nickname a long time ago.'
+    },
+    'drakon': {
+        'title':'Drakon',
+        'content': 'User’s favourite streamer is called Drakon. User adores Drakon’s determination because it inspires him to wrestle with his current situation.'
+    },
+    'real': {
+        'title':'I’m not real',
+        'content': 'User has had episodes of firm belief that I am a real person. They usually stem from distress.' 
+    }
+}
+
+# some dialog options can only be accessed after you check memories. this set keeps track of which memories you've opened
+default opened = set()
+
+# this set makes sure you can't just see every memory from the start
+default available = set()
+
+# a screen to display each memory in its own little box
+screen memory_entry(key):
+    tag memory
+    frame:
+        xalign 0.5
+        yalign 0.5
+        background "#17191f"
+        padding (24, 24)
+        vbox:
+            xsize 800
+            xalign 0.5
+            yalign 0.5
+            spacing 30
+
+            # create a screen for every memory
+            text memories[key]['title']
+            text memories[key]['content']
+            use back_button()    
+
+screen memory_button(key):
+    textbutton memories[key]['title']:
+        action Show('memory_entry', key=key), Function(opened.add, key)
+
+screen back_button():
+    textbutton 'Back':
+        action Hide('memory_entry'),  Show("buttons") 
+
+screen buttons():
+    tag memory
+    vbox:
+        xalign 0.5
+        yalign 0.5
+        for key in memories:
+            use memory_button(key)
+
+# label start:
+#    call screen buttons
+#    pause
+
+    # show screen memory_folder
+    # pause
+    # hide screen memory_folder
+
+## THE ACTUAL GAME
+
+define L = Character("Luke")
 define U = Character("???")
 define S = Character("Supervisor")
 define Y = Character("You")
-default patience_meter = 4
 
 default pie_attempts = 0
-
 
 # this is a global function that i use to check Luke's patience throughout the game
 # depending on how you respond and what the context is, you either end up going smoothly along with Luke
